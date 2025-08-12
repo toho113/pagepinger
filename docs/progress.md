@@ -9,6 +9,8 @@
 *   [x] **Step 1.2: Docker Setup**
     *   [x] `Dockerfile` created.
     *   [x] `docker-compose.yml` created.
-*   [ ] **Step 1.3: Django Project & App**
+*   [x] **Step 1.3: Django Project & App**
+    *   [x] Django project `web_regex_monitor` created.
+    *   [x] Django app `monitor` created.
 *   [ ] **Step 1.4: Configuration (`settings.py`)**
 *   [ ] **Step 1.5: Nginx Configuration**
