@@ -1,1 +1,69 @@
 # Web Regex Monitor
+
+Web Regex Monitor is a Django-based web application that periodically checks a list of web pages for a given regular expression. If a match is found, it can send notifications via email or webhook.
+
+## Features
+
+*   Add, delete, and toggle web page queries.
+*   Specify a URL, a regex pattern, and a check interval for each query.
+*   Background task checks active queries periodically.
+*   Notifications via email and webhooks (e.g., for MS Teams or Slack).
+*   Simple web interface built with Django, HTMX, and Bootstrap.
+
+## Getting Started
+
+These instructions will get you a copy of the project up and running on your local machine for development and testing purposes.
+
+### Prerequisites
+
+*   Docker
+*   Docker Compose (v2)
+
+### Installation
+
+1.  **Clone the repository:**
+    ```bash
+    git clone https://github.com/your-username/web-regex-monitor.git
+    cd web-regex-monitor
+    ```
+
+2.  **Create the environment file:**
+    Copy the example environment file and fill in the required values.
+    ```bash
+    cp .env.example .env
+    ```
+    You will need to provide:
+    *   `SECRET_KEY`: A long, random string for Django's security.
+    *   `DB_NAME`, `DB_USER`, `DB_PASSWORD`: Credentials for the PostgreSQL database.
+    *   (Optional) SMTP server details for email notifications.
+
+3.  **Build and run the application:**
+    ```bash
+    docker compose up --build -d
+    ```
+    This command builds the Docker images, starts the services (database, web server, nginx), and runs database migrations.
+
+4.  **Create a superuser:**
+    To access the Django admin panel, you'll need to create a superuser account.
+    ```bash
+    docker compose run --rm web python manage.py createsuperuser
+    ```
+    Follow the prompts to set a username, email, and password.
+
+5.  **Access the application:**
+    *   The web interface will be available at [http://localhost:80](http://localhost:80).
+    *   The Django admin panel will be at [http://localhost:80/admin](http://localhost:80/admin).
+
+## Usage
+
+*   Navigate to the main page to see the list of queries.
+*   Use the form to add new queries to monitor.
+*   Use the "Toggle" and "Delete" buttons to manage existing queries.
+*   To configure notifications, use the Django admin panel to create `NotificationSetting` objects and associate them with your queries.
+
+## Running the Checker Manually
+
+You can manually trigger the query check by running the management command:
+```bash
+docker compose run --rm web python manage.py check_queries
+```
