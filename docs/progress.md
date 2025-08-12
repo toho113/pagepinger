@@ -14,5 +14,6 @@
     *   [x] `Query` and `NotificationSetting` models defined in `monitor/models.py`.
 *   [x] **Step 2.2: Database Migrations**
     *   [x] Migrations created and applied.
-*   [ ] **Step 2.3: Configure Admin Panel**
+*   [x] **Step 2.3: Configure Admin Panel**
+    *   [x] `Query` and `NotificationSetting` models registered in `monitor/admin.py`.
 *   [ ] **Step 2.4: Create Superuser**
