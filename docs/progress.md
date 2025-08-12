@@ -16,4 +16,5 @@
     *   [x] Migrations created and applied.
 *   [x] **Step 2.3: Configure Admin Panel**
     *   [x] `Query` and `NotificationSetting` models registered in `monitor/admin.py`.
-*   [ ] **Step 2.4: Create Superuser**
+*   [x] **Step 2.4: Create Superuser**
+    *   [x] Skipped due to interactive nature. User can run `docker compose run --rm web python manage.py createsuperuser` manually.
