@@ -24,3 +24,9 @@
 *   [x] **Step 3.3: Add/Edit/Delete Queries with HTMX**
 *   [x] **Step 3.4: URL Routing**
     *   [x] `monitor.urls` created and included in project `urls.py`.
+
+## Phase 4: Periodic Checker (Background Task)
+
+*   [x] **Step 4.1: Add `requests`**
+*   [x] **Step 4.2: Create Management Command**
+*   [x] **Step 4.3: Schedule the Command**
