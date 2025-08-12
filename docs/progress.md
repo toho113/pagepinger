@@ -11,10 +11,14 @@
 ## Phase 2: Data Models & Admin Interface
 
 *   [x] **Step 2.1: Create Models**
-    *   [x] `Query` and `NotificationSetting` models defined in `monitor/models.py`.
 *   [x] **Step 2.2: Database Migrations**
-    *   [x] Migrations created and applied.
 *   [x] **Step 2.3: Configure Admin Panel**
-    *   [x] `Query` and `NotificationSetting` models registered in `monitor/admin.py`.
 *   [x] **Step 2.4: Create Superuser**
-    *   [x] Skipped due to interactive nature. User can run `docker compose run --rm web python manage.py createsuperuser` manually.
+
+## Phase 3: Web Interface (Views, Templates & HTMX)
+
+*   [x] **Step 3.1: Base Template**
+    *   [x] `base.html` created with HTMX.
+*   [ ] **Step 3.2: Query List View**
+*   [ ] **Step 3.3: Add/Edit/Delete Queries with HTMX**
+*   [ ] **Step 3.4: URL Routing**
