@@ -21,6 +21,6 @@
     *   [x] `base.html` created with HTMX.
 *   [x] **Step 3.2: Query List View**
     *   [x] `query_list` view and template created.
-*   [ ] **Step 3.3: Add/Edit/Delete Queries with HTMX**
+*   [x] **Step 3.3: Add/Edit/Delete Queries with HTMX**
 *   [x] **Step 3.4: URL Routing**
     *   [x] `monitor.urls` created and included in project `urls.py`.
