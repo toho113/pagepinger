@@ -30,3 +30,8 @@
 *   [x] **Step 4.1: Add `requests`**
 *   [x] **Step 4.2: Create Management Command**
 *   [x] **Step 4.3: Schedule the Command**
+
+## Phase 5: Notifications
+
+*   [x] **Step 5.1: SMTP Configuration**
+*   [x] **Step 5.2: Implement Notification Logic**
