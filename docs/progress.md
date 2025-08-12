@@ -19,6 +19,7 @@
 
 *   [x] **Step 3.1: Base Template**
     *   [x] `base.html` created with HTMX.
-*   [ ] **Step 3.2: Query List View**
+*   [x] **Step 3.2: Query List View**
+    *   [x] `query_list` view and template created.
 *   [ ] **Step 3.3: Add/Edit/Delete Queries with HTMX**
 *   [ ] **Step 3.4: URL Routing**

@@ -1,3 +1,6 @@
 from django.shortcuts import render
+from .models import Query
 
-# Create your views here.
+def query_list(request):
+    queries = Query.objects.all()
+    return render(request, 'monitor/query_list.html', {'queries': queries})
