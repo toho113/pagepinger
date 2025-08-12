@@ -46,9 +46,20 @@ These instructions will get you a copy of the project up and running on your loc
 4.  **Create a superuser:**
     To access the Django admin panel, you'll need to create a superuser account.
     ```bash
-    docker compose run --rm web python manage.py createsuperuser
+    docker compose run --rm --entrypoint "" web python manage.py createsuperuser
     ```
     Follow the prompts to set a username, email, and password.
+
+    **Note for non-interactive environments:** If the above command fails, you can create a superuser non-interactively by setting environment variables. First, add these to your `.env` file:
+    ```
+    DJANGO_SUPERUSER_USERNAME=admin
+    DJANGO_SUPERUSER_EMAIL=admin@example.com
+    DJANGO_SUPERUSER_PASSWORD=your_secure_password
+    ```
+    Then, run the following command:
+    ```bash
+    docker compose run --rm --entrypoint "" web python manage.py createsuperuser --no-input
+    ```
 
 5.  **Access the application:**
     *   The web interface will be available at [http://localhost:80](http://localhost:80).
@@ -65,5 +76,5 @@ These instructions will get you a copy of the project up and running on your loc
 
 You can manually trigger the query check by running the management command:
 ```bash
-docker compose run --rm web python manage.py check_queries
+docker compose run --rm --entrypoint "" web python manage.py check_queries
 ```
