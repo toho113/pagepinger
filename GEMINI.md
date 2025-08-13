@@ -1,41 +1,72 @@
-# Gemini Code Assistant Context
+# Project Overview
 
-This document provides context for the Gemini Code Assistant to understand and effectively assist with this project.
+This project is a Django-based web application called "Web Regex Monitor". Its purpose is to periodically check a list of web pages for a given regular expression. If a match is found, it can send notifications via email or webhook.
 
-## Project Overview
-
-This is a **Django-based web application** called "Web Regex Monitor". Its primary purpose is to periodically check web pages for the presence of a given regular expression pattern.
-
-The project is designed to be run with Docker and includes a web interface for managing the monitoring queries and notification settings.
-
-**Key Technologies:**
-
-*   **Backend:** Django
-*   **Database:** PostgreSQL or MySQL
-*   **Frontend:** Django Templates (potentially with TailwindCSS or HTMX)
-*   **Notifications:** Email (SMTP) and MS Teams
-*   **Deployment:** Docker Compose
+The application uses a PostgreSQL database to store the queries and notification settings. The backend is built with Django and the frontend uses HTMX and Bootstrap for a simple, reactive user interface. The application is containerized using Docker and uses Nginx as a reverse proxy.
 
 ## Building and Running
 
-The project is intended to be run using Docker Compose. The following are the likely commands to build and run the application:
+The project is designed to be run with Docker and Docker Compose.
+
+**1. Environment Setup:**
+
+First, create a `.env` file by copying the example file:
 
 ```bash
-# TODO: Verify these commands once the Docker setup is in place.
+cp .env.example .env
+```
 
-# Build the Docker images
-docker-compose build
+You will need to fill in the following variables in the `.env` file:
+*   `SECRET_KEY`: A long, random string for Django's security.
+*   `DB_NAME`, `DB_USER`, `DB_PASSWORD`: Credentials for the PostgreSQL database.
+*   (Optional) SMTP server details for email notifications.
 
-# Start the services in detached mode
-docker-compose up -d
+**2. Build and Run the Application:**
 
-# Stop the services
-docker-compose down
+To build and run the application in detached mode, use the following command:
+
+```bash
+docker compose up --build -d
+```
+
+This command will:
+*   Build the Docker image for the web application.
+*   Start the PostgreSQL database service.
+*   Start the Django web application service.
+*   Start the Nginx reverse proxy service.
+*   Apply database migrations.
+*   Start a background process that periodically checks the registered queries.
+
+**3. Create a Superuser:**
+
+To access the Django admin panel, you need to create a superuser:
+
+```bash
+docker compose run --rm --entrypoint "" web python manage.py createsuperuser
+```
+
+Follow the prompts to set a username, email, and password.
+
+**4. Accessing the Application:**
+
+*   **Web Interface:** [http://localhost:80](http://localhost:80)
+*   **Django Admin:** [http://localhost:80/admin](http://localhost:80/admin)
+
+**5. Running the Checker Manually:**
+
+You can manually trigger the query check by running the management command:
+
+```bash
+docker compose run --rm --entrypoint "" web python manage.py check_queries
 ```
 
 ## Development Conventions
 
-*   **Code Style:** The project follows standard Django and Python coding conventions.
-*   **Testing:** The specification mentions "basic test coverage for core functions," implying that tests are expected.
-*   **Configuration:** Environment variables will be used for configuration, with an `.env.example` file to provide a template.
-*   **Database Migrations:** Django's built-in migration system will be used to manage database schema changes.
+*   **Dependencies:** Python dependencies are managed in `requirements.txt`.
+*   **Database:** The application uses a PostgreSQL database. The schema is defined in `monitor/models.py`.
+*   **Background Tasks:** A simple background task is implemented in `entrypoint.sh` which calls the `check_queries` management command every 60 seconds.
+*   **Frontend:** The frontend is built with Django templates, HTMX, and Bootstrap. Partial templates are used for dynamic updates.
+*   **Configuration:** Application configuration is managed through environment variables, as defined in `web_regex_monitor/settings.py`.
+*   **Views:** The application uses function-based views.
+*   **Forms:** Django forms are used for user input.
+*   **Routing:** URL routing is defined in `web_regex_monitor/urls.py` and `monitor/urls.py`.
