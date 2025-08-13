@@ -5,6 +5,8 @@ from django.utils import timezone
 from django.core.mail import send_mail
 from django.conf import settings
 from monitor.models import Query, NotificationSetting
+from selenium import webdriver
+from selenium.webdriver.chrome.options import Options
 
 class Command(BaseCommand):
     help = 'Checks all active queries for regex matches.'
@@ -16,10 +18,23 @@ class Command(BaseCommand):
         for query in active_queries:
             self.stdout.write(f'Checking {query.url}...')
             try:
-                response = requests.get(query.url, timeout=10)
-                response.raise_for_status()
-
-                content = response.text
+                if query.use_selenium:
+                    chrome_options = Options()
+                    chrome_options.add_argument("--no-sandbox")
+                    chrome_options.add_argument("--headless")
+                    chrome_options.add_argument("--disable-gpu")
+                    chrome_options.add_argument("--disable-dev-shm-usage")
+                    driver = webdriver.Remote(
+                        command_executor=settings.SELENIUM_URL,
+                        options=chrome_options
+                    )
+                    driver.get(query.url)
+                    content = driver.page_source
+                    driver.quit()
+                else:
+                    response = requests.get(query.url, timeout=10)
+                    response.raise_for_status()
+                    content = response.text
 
                 if re.search(query.regex, content):
                     query.last_result = True
@@ -29,8 +44,8 @@ class Command(BaseCommand):
                     query.last_result = False
                     self.stdout.write(self.style.WARNING(f'  -> No match found for regex: "{query.regex}"'))
 
-            except requests.exceptions.RequestException as e:
-                self.stderr.write(self.style.ERROR(f'  -> Error fetching URL: {e}'))
+            except Exception as e:
+                self.stderr.write(self.style.ERROR(f'  -> Error: {e}'))
                 query.last_result = False
 
             query.last_checked = timezone.now()

@@ -7,6 +7,7 @@ class Query(models.Model):
     regex = models.CharField(max_length=200)
     interval = models.PositiveIntegerField(default=60, help_text="Check frequency in seconds")
     is_active = models.BooleanField(default=True)
+    use_selenium = models.BooleanField(default=False, help_text="Use Selenium to render JavaScript")
     last_checked = models.DateTimeField(null=True, blank=True)
     last_result = models.BooleanField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)

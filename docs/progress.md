@@ -40,3 +40,12 @@
 
 *   [x] **Step 6.1: Documentation**
 *   [x] **Step 6.2: Basic Tests**
+
+## Phase 7: Selenium Integration
+
+*   [x] **Step 7.1: Add Dependencies**
+*   [x] **Step 7.2: Docker Configuration**
+*   [x] **Step 7.3: Model Update**
+*   [x] **Step 7.4: Update Checker Logic**
+*   [x] **Step 7.5: UI/UX Updates**
+*   [x] **Step 7.6: Documentation**

@@ -35,6 +35,7 @@ These instructions will get you a copy of the project up and running on your loc
     You will need to provide:
     *   `SECRET_KEY`: A long, random string for Django's security.
     *   `DB_NAME`, `DB_USER`, `DB_PASSWORD`: Credentials for the PostgreSQL database.
+    *   `SELENIUM_URL`: The URL of the Selenium Grid.
     *   (Optional) SMTP server details for email notifications.
 
 3.  **Build and run the application:**
@@ -78,3 +79,11 @@ You can manually trigger the query check by running the management command:
 ```bash
 docker compose run --rm --entrypoint "" web python manage.py check_queries
 ```
+
+## Selenium Integration
+
+This application can use Selenium to render JavaScript on web pages before checking for a regex match. This is useful for websites that load content dynamically.
+
+To use this feature, you need to have a Selenium Grid running and accessible to the application. The `docker-compose.yml` file includes a service for a standalone Chrome browser, which can be used for this purpose.
+
+When adding or editing a query, you can check the "Use Selenium" box to enable this feature for that specific query.

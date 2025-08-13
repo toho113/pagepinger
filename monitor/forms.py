@@ -4,4 +4,4 @@ from .models import Query
 class QueryForm(forms.ModelForm):
     class Meta:
         model = Query
-        fields = ['url', 'regex', 'interval', 'is_active']
+        fields = ['url', 'regex', 'interval', 'is_active', 'use_selenium']
