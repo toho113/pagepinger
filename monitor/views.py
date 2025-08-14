@@ -1,4 +1,4 @@
-from django.http import HttpResponse
+from django.http import HttpResponse, QueryDict
 from django.shortcuts import render, get_object_or_404
 from .models import Query
 from .forms import QueryForm
@@ -20,11 +20,14 @@ def add_query(request):
     # Handle invalid form
     return HttpResponse(status=404)
 
+from django.http import HttpResponse, QueryDict
+
 @login_required
 def edit_query(request, pk):
     query = get_object_or_404(Query, pk=pk)
-    if request.method == 'POST':
-        form = QueryForm(request.POST, instance=query)
+    if request.method == 'PUT':
+        data = QueryDict(request.body).dict()
+        form = QueryForm(data, instance=query)
         if form.is_valid():
             query = form.save()
             return render(request, 'monitor/partials/query_row.html', {'query': query})
@@ -50,3 +53,10 @@ def toggle_query_active(request, pk):
         query.save()
         return render(request, 'monitor/partials/query_row.html', {'query': query})
     return HttpResponse(status=405)
+
+
+@login_required
+def get_query_row(request, pk):
+    query = get_object_or_404(Query, pk=pk)
+    return render(request, 'monitor/partials/query_row.html', {'query': query})
+

@@ -1,6 +1,6 @@
-<tr id="edit-form-{{ query.id }}">
+<tr id="query-row-{{ query.id }}">
     <td colspan="5">
-        <form hx-post="{% url 'monitor:edit_query' query.id %}" hx-target="#query-row-{{ query.id }}" hx-swap="outerHTML">
+        <form hx-put="{% url 'monitor:edit_query' query.id %}" hx-target="#query-row-{{ query.id }}" hx-swap="outerHTML">
             {% csrf_token %}
             <div class="row g-3 align-items-center">
                 <div class="col-md-3">
@@ -24,7 +24,7 @@
                 </div>
                 <div class="col-auto">
                     <button type="submit" class="btn btn-primary">Save</button>
-                    <button type="button" hx-get="{% url 'monitor:query_list' %}" hx-target="#query-row-{{ query.id }}" hx-swap="outerHTML" class="btn btn-secondary">Cancel</button>
+                    <button type="button" hx-get="{% url 'monitor:get_query_row' query.id %}" hx-target="#query-row-{{ query.id }}" hx-swap="outerHTML" class="btn btn-secondary">Cancel</button>
                 </div>
             </div>
         </form>
