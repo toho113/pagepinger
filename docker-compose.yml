@@ -11,8 +11,10 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD}
 
   web:
-    build: .
-    entrypoint: /app/entrypoint.sh
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    entrypoint: /app/docker/entrypoint.sh
     volumes:
       - .:/app
     ports:
@@ -34,7 +36,7 @@ services:
     ports:
       - "80:80"
     volumes:
-      - ./nginx.conf:/etc/nginx/nginx.conf
+      - ./docker/nginx.conf:/etc/nginx/nginx.conf
     depends_on:
       - web
 
