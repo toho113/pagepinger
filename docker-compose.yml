@@ -17,6 +17,7 @@ services:
     entrypoint: /app/docker/entrypoint.sh
     volumes:
       - .:/app
+      - ./logs:/app/logs
     ports:
       - "8000:8000"
     depends_on:

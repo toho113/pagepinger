@@ -1,5 +1,8 @@
 import re
 import requests
+import logging
+import os
+from datetime import datetime
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 from django.core.mail import send_mail
@@ -11,12 +14,34 @@ from selenium.webdriver.chrome.options import Options
 class Command(BaseCommand):
     help = 'Checks all active queries for regex matches.'
 
+    def setup_logging(self):
+        log_dir = '/app/logs'
+        os.makedirs(log_dir, exist_ok=True)
+        
+        log_file = os.path.join(log_dir, f'check_queries.log')
+        
+        logger = logging.getLogger('check_queries')
+        logger.setLevel(logging.INFO)
+        
+        # Prevent duplicate handlers if called multiple times
+        if logger.hasHandlers():
+            logger.handlers.clear()
+            
+        handler = logging.FileHandler(log_file)
+        formatter = logging.Formatter('%(asctime)s - %(levelname)s - %(message)s')
+        handler.setFormatter(formatter)
+        logger.addHandler(handler)
+        
+        return logger
+
     def handle(self, *args, **options):
+        logger = self.setup_logging()
+        
         active_queries = Query.objects.filter(is_active=True)
-        self.stdout.write(f'Found {len(active_queries)} active queries to check.')
+        logger.info(f'Found {len(active_queries)} active queries to check.')
 
         for query in active_queries:
-            self.stdout.write(f'Checking {query.url}...')
+            logger.info(f'Checking {query.url}...')
             try:
                 if query.use_selenium:
                     chrome_options = Options()
@@ -38,31 +63,31 @@ class Command(BaseCommand):
 
                 if re.search(query.regex, content):
                     query.last_result = True
-                    self.stdout.write(self.style.SUCCESS(f'  -> Match found for regex: "{query.regex}"'))
-                    self.send_notifications(query)
+                    logger.info(f'  -> Match found for regex: "{query.regex}"')
+                    self.send_notifications(query, logger)
                 else:
                     query.last_result = False
-                    self.stdout.write(self.style.WARNING(f'  -> No match found for regex: "{query.regex}"'))
+                    logger.warning(f'  -> No match found for regex: "{query.regex}"')
 
             except Exception as e:
-                self.stderr.write(self.style.ERROR(f'  -> Error: {e}'))
+                logger.error(f'  -> Error: {e}')
                 query.last_result = False
 
             query.last_checked = timezone.now()
             query.save()
 
-        self.stdout.write(self.style.SUCCESS('Finished checking all queries.'))
+        logger.info('Finished checking all queries.')
 
-    def send_notifications(self, query):
-        self.stdout.write(f'  -> Sending notifications for {query.url}')
+    def send_notifications(self, query, logger):
+        logger.info(f'  -> Sending notifications for {query.url}')
         notifications = query.notification_settings.filter(is_enabled=True)
         for notification in notifications:
             if notification.method == 'EMAIL':
-                self.send_email_notification(notification, query)
+                self.send_email_notification(notification, query, logger)
             elif notification.method == 'WEBHOOK':
-                self.send_webhook_notification(notification, query)
+                self.send_webhook_notification(notification, query, logger)
 
-    def send_email_notification(self, notification, query):
+    def send_email_notification(self, notification, query, logger):
         subject = f'Regex Match Found: {query.url}'
         message = f'A match for the regex "{query.regex}" was found at {query.url}.'
         try:
@@ -73,17 +98,17 @@ class Command(BaseCommand):
                 [notification.target],
                 fail_silently=False,
             )
-            self.stdout.write(self.style.SUCCESS(f'    -> Email sent to {notification.target}'))
+            logger.info(f'    -> Email sent to {notification.target}')
         except Exception as e:
-            self.stderr.write(self.style.ERROR(f'    -> Failed to send email to {notification.target}: {e}'))
+            logger.error(f'    -> Failed to send email to {notification.target}: {e}')
 
-    def send_webhook_notification(self, notification, query):
+    def send_webhook_notification(self, notification, query, logger):
         payload = {
             "text": f'Regex Match Found: A match for the regex "{query.regex}" was found at {query.url}.'
         }
         try:
             response = requests.post(notification.target, json=payload, timeout=5)
             response.raise_for_status()
-            self.stdout.write(self.style.SUCCESS(f'    -> Webhook sent to {notification.target}'))
+            logger.info(f'    -> Webhook sent to {notification.target}')
         except requests.exceptions.RequestException as e:
-            self.stderr.write(self.style.ERROR(f'    -> Failed to send webhook to {notification.target}: {e}'))
+            logger.error(f'    -> Failed to send webhook to {notification.target}: {e}')
