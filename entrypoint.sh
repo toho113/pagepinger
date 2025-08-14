@@ -3,6 +3,13 @@
 # Exit on error
 set -e
 
+# Wait for the database to be ready
+echo "Waiting for database..."
+while ! pg_isready -h $DB_HOST -p $DB_PORT -q -U $DB_USER; do
+  >&2 echo "Postgres is unavailable - sleeping"
+  sleep 1
+done
+
 # Apply database migrations
 echo "Apply database migrations"
 python manage.py migrate
