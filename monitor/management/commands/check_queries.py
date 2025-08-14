@@ -10,6 +10,10 @@ from django.conf import settings
 from monitor.models import Query, NotificationSetting
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.common.by import By
+from selenium.common.exceptions import TimeoutException
 
 class Command(BaseCommand):
     help = 'Checks all active queries for regex matches.'
@@ -23,7 +27,6 @@ class Command(BaseCommand):
         logger = logging.getLogger('check_queries')
         logger.setLevel(logging.INFO)
         
-        # Prevent duplicate handlers if called multiple times
         if logger.hasHandlers():
             logger.handlers.clear()
             
@@ -44,6 +47,7 @@ class Command(BaseCommand):
             logger.info(f'Checking {query.url}...')
             try:
                 if query.use_selenium:
+                    logger.info('  -> Using Selenium for dynamic content loading.')
                     chrome_options = Options()
                     chrome_options.add_argument("--no-sandbox")
                     chrome_options.add_argument("--headless")
@@ -54,9 +58,19 @@ class Command(BaseCommand):
                         options=chrome_options
                     )
                     driver.get(query.url)
+
+                    try:
+                        logger.debug("  -> Waiting for dynamic content to load...")
+                        wait = WebDriverWait(driver, 10)
+                        wait.until(EC.presence_of_element_located((By.CLASS_NAME, "status-link")))
+                        logger.debug("  -> Dynamic content identified.")
+                    except TimeoutException:
+                        logger.warning("  -> Timed out waiting for dynamic content. Page might not be fully loaded.")
+
                     content = driver.page_source
                     driver.quit()
                 else:
+                    logger.debug('  -> Using requests for static content.')
                     response = requests.get(query.url, timeout=10)
                     response.raise_for_status()
                     content = response.text
