@@ -1,20 +1,4 @@
 <tr id="query-row-{{ query.id }}">
-    <td>{{ query.url }}</td>
-    <td>{{ query.regex }}</td>
-    <td>
-        {% if query.use_selenium %}
-            <span class="badge bg-info">Yes</span>
-        {% else %}
-            <span class="badge bg-secondary">No</span>
-        {% endif %}
-    </td>
-    <td>
-        {% if query.is_active %}
-            <span class="badge bg-success">Active</span>
-        {% else %}
-            <span class="badge bg-secondary">Inactive</span>
-        {% endif %}
-    </td>
     <td>
         {% if user.is_authenticated %}
             <button
@@ -44,4 +28,39 @@
             </button>
         {% endif %}
     </td>
+    <td>
+        {% if query.use_selenium %}
+            <span class="badge bg-info">Yes</span>
+        {% else %}
+            <span class="badge bg-secondary">No</span>
+        {% endif %}
+    </td>
+    <td>
+        {% if query.is_active %}
+            <span class="badge bg-success">Active</span>
+        {% else %}
+            <span class="badge bg-secondary">Inactive</span>
+        {% endif %}
+    </td>
+    <td>
+        {% if query.last_checked %}
+            {{ query.last_checked|date:"Y-m-d H:i:s" }}
+        {% else %}
+            <span class="text-muted">Never</span>
+        {% endif %}
+    </td>
+    <td>
+        {% if query.last_checked %}
+            {% if query.last_result %}
+                <span class="badge bg-success">Match</span>
+            {% else %}
+                <span class="badge bg-warning text-dark">No Match</span>
+            {% endif %}
+        {% else %}
+            <span class="badge bg-secondary">N/A</span>
+        {% endif %}
+    </td>
+    <td>{{ query.regex }}</td>
+    <td>{{ query.url }}</td>
+
 </tr>
