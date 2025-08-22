@@ -1,6 +1,7 @@
 import re
 import requests
 import logging
+import logging.handlers
 import os
 from datetime import datetime
 from django.core.management.base import BaseCommand
@@ -30,7 +31,8 @@ class Command(BaseCommand):
         if logger.hasHandlers():
             logger.handlers.clear()
             
-        handler = logging.FileHandler(log_file)
+        handler = logging.handlers.RotatingFileHandler(
+            log_file, maxBytes=1024 * 1024 * 5, backupCount=5)  # 5 MB
         formatter = logging.Formatter('%(asctime)s - %(levelname)s - %(message)s')
         handler.setFormatter(formatter)
         logger.addHandler(handler)
