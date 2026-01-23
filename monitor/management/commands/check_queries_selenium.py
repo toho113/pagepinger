@@ -14,7 +14,8 @@ class Command(BaseCheckerCommand):
     def get_queries(self):
         return Query.objects.filter(is_active=True, use_selenium=True)
 
-    def fetch_content(self, query, logger):
+    def fetch_content(self, query):
+        from monitor.management.commands._base_checker import logger
         logger.info('  -> Using Selenium for dynamic content loading.')
         driver = None
         try:

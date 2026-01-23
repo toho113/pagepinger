@@ -1,2 +1,6 @@
 logs
 .env
+.specify
+.gemini
+legacy_code
+logs

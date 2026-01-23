@@ -5,7 +5,7 @@ set -e
 
 # Wait for the database to be ready
 echo "Waiting for database..."
-while ! pg_isready -h $DB_HOST -p $DB_PORT -q -U $DB_USER; do
+while ! pg_isready -h "$DB_HOST" -p "$DB_PORT" -q -U "$DB_USER"; do
   >&2 echo "Postgres is unavailable - sleeping"
   sleep 1
 done
@@ -14,10 +14,19 @@ done
 echo "Apply database migrations"
 python manage.py migrate
 
-# Start the periodic checker in the background
-echo "Starting periodic checker..."
-(while true; do python manage.py check_queries; echo "Sleeping for 60s..."; sleep 60; done) &
+# If no command is provided, start the checker and server
+if [ $# -eq 0 ]; then
+    echo "Starting periodic checker..."
+    # Using a slightly more robust loop that won't exit if one check fails
+    (while true; do 
+        python manage.py check_queries || echo "Checker command failed"
+        echo "Sleeping for 60s..."
+        sleep 60
+    done) &
 
-# Start the Django server
-echo "Starting server"
-python manage.py runserver 0.0.0.0:8000
+    echo "Starting server"
+    exec python manage.py runserver 0.0.0.0:8000
+else
+    # Run the provided command
+    exec "$@"
+fi

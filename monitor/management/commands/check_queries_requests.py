@@ -8,7 +8,8 @@ class Command(BaseCheckerCommand):
     def get_queries(self):
         return Query.objects.filter(is_active=True, use_selenium=False)
 
-    def fetch_content(self, query, logger):
+    def fetch_content(self, query):
+        from monitor.management.commands._base_checker import logger
         logger.debug('  -> Using requests for static content.')
         try:
             response = requests.get(query.url, timeout=10)
